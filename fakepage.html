@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>fakepage</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Helvetica, Arial, sans-serif;
+      background-color: #f0f2f5;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 120px;
+    }
+
+    .left-section {
+      margin-right: 100px;
+      max-width: 500px;
+    }
+
+    .left-section h1 {
+      color: #1877f2;
+      font-size: 64px;
+      margin: 0;
+      font-weight: bold;
+    }
+
+    .left-section p {
+      font-size: 28px;
+      color: #1c1e21;
+      margin-top: 20px;
+    }
+
+    .login-box {
+      width: 396px;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .login-box input {
+      width: 370px;
+      padding: 12px;
+      margin: 10px auto;
+      display: block;
+      border: 1px solid #dddfe2;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .login-btn {
+      background-color: #1877f2;
+    }
+
+    .login-btn:hover {
+      background-color: #166fe5;
+    }
+
+    .link {
+      display: block;
+      margin-top: 12px;
+      color: #1877f2;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .link:hover {
+      text-decoration: underline;
+    }
+
+    .divider {
+      border-top: 1px solid #dadde1;
+      margin: 20px 0;
+    }
+
+    .create-btn {
+      background-color: #42b72a; 
+      font-size: 16px;
+    }
+
+    .create-btn:hover {
+      background-color: #36a420;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+      color: #606770;
+    }
+
+    .footer a {
+      color: #1c1e21;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Left side -->
+    <div class="left-section">
+      <h1>facebook</h1>
+      <p>Facebook helps you connect and share<br>
+         with the people in your life.</p>
+    </div>
+
+    <!-- Right side -->
+    <div>
+      <div class="login-box">
+        <form>
+          <input type="text" placeholder="Email address or phone number" required>
+          <input type="password" placeholder="Password" required>
+          <button type="submit" class="login-btn">Log in</button>
+          <a href="#" class="link">Forgotten password?</a>
+          <div class="divider"></div>
+          <button type="button" class="create-btn">Create new account</button>
+        </form>
+      </div>
+      <div class="footer">
+        <a href="#">Create a Page</a> for a celebrity, brand or business.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

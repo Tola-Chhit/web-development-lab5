@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cambodia Location Selector</title>
+
+  <!-- Tailwind + DaisyUI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://cdn.jsdelivr.net/npm/daisyui@4.10.1/dist/full.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Custom Theme Override -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#f97316", // orange instead of default blue
+            secondary: "#6366f1", // indigo accent
+            neutral: "#374151",   // darker gray
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-200 min-h-screen flex items-center justify-center">
+
+<div class="card w-full max-w-md bg-white border border-orange-200 shadow-lg rounded-xl p-6">
+  <h2 class="text-xl font-bold text-primary mb-4">Location Selector</h2>
+
+  <select id="province" class="select select-secondary mb-3">
+    <option>Loading provinces...</option>
+  </select>
+
+  <select id="district" class="select select-secondary mb-3" disabled>
+    <option>Select District</option>
+  </select>
+
+  <select id="commune" class="select select-secondary mb-3" disabled>
+    <option>Select Commune</option>
+  </select>
+
+  <select id="village" class="select select-secondary mb-4" disabled>
+    <option>Select Village</option>
+  </select>
+
+  <div class="flex gap-2">
+    <button class="btn bg-primary text-white hover:bg-orange-600" onclick="submitForm()">Submit</button>
+    <button class="btn border border-secondary text-secondary hover:bg-indigo-100" onclick="resetForm()">Reset</button>
+  </div>
+</div>
+
+<script>
+/* =====================
+   CONFIG
+===================== */
+const API_BASE =
+  "https://corsproxy.io/?https://cambo-gazetteer.manethpak.dev/api/v1";
+
+/* =====================
+   ELEMENTS
+===================== */
+const provinceEl = document.getElementById("province");
+const districtEl = document.getElementById("district");
+const communeEl  = document.getElementById("commune");
+const villageEl  = document.getElementById("village");
+const submitBtn  = document.querySelector(".btn-primary");
+
+/* =====================
+   FETCH HELPER
+===================== */
+async function fetchData(endpoint) {
+  try {
+    const res = await fetch(`${API_BASE}${endpoint}`);
+    if (!res.ok) throw new Error("Network response was not ok");
+    const json = await res.json();
+    return json.data || [];
+  } catch (err) {
+    console.error("Fetch error:", endpoint, err);
+    return [];
+  }
+}
+
+/* =====================
+   SELECT HELPERS
+===================== */
+function resetSelect(select, label, disable = true) {
+  select.innerHTML = `<option value="">${label}</option>`;
+  select.disabled = disable;
+}
+
+function populateSelect(select, items, label) {
+  resetSelect(select, label, false);
+
+  items.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.code;
+    option.textContent = `${item.name_km} (${item.name_en})`;
+    select.appendChild(option);
+  });
+}
+
+function checkComplete() {
+  submitBtn.disabled =
+    !provinceEl.value ||
+    !districtEl.value ||
+    !communeEl.value ||
+    !villageEl.value;
+}
+
+/* =====================
+   INIT LOAD
+===================== */
+async function init() {
+  resetSelect(provinceEl, "Loading provinces...");
+  const provinces = await fetchData("/provinces");
+  populateSelect(provinceEl, provinces, "Select Province");
+
+  resetSelect(districtEl, "Select District");
+  resetSelect(communeEl, "Select Commune");
+  resetSelect(villageEl, "Select Village");
+
+  checkComplete();
+}
+
+init();
+
+/* =====================
+   CASCADING SELECTS
+===================== */
+provinceEl.addEventListener("change", async () => {
+  resetSelect(districtEl, "Loading districts...");
+  resetSelect(communeEl, "Select Commune");
+  resetSelect(villageEl, "Select Village");
+
+  if (!provinceEl.value) {
+    checkComplete();
+    return;
+  }
+
+  const districts = await fetchData(
+    `/districts?province=${provinceEl.value}`
+  );
+
+  populateSelect(districtEl, districts, "Select District");
+  checkComplete();
+});
+
+districtEl.addEventListener("change", async () => {
+  resetSelect(communeEl, "Loading communes...");
+  resetSelect(villageEl, "Select Village");
+
+  if (!districtEl.value) {
+    checkComplete();
+    return;
+  }
+
+  const communes = await fetchData(
+    `/communes?district=${districtEl.value}`
+  );
+
+  populateSelect(communeEl, communes, "Select Commune");
+  checkComplete();
+});
+
+communeEl.addEventListener("change", async () => {
+  resetSelect(villageEl, "Loading villages...");
+
+  if (!communeEl.value) {
+    checkComplete();
+    return;
+  }
+
+  const villages = await fetchData(
+    `/villages?commune=${communeEl.value}`
+  );
+
+  populateSelect(villageEl, villages, "Select Village");
+  checkComplete();
+});
+
+villageEl.addEventListener("change", checkComplete);
+
+/* =====================
+   BUTTONS
+===================== */
+function submitForm() {
+  alert(`
+Province: ${provinceEl.selectedOptions[0]?.text || ""}
+District: ${districtEl.selectedOptions[0]?.text || ""}
+Commune:  ${communeEl.selectedOptions[0]?.text || ""}
+Village:  ${villageEl.selectedOptions[0]?.text || ""}
+  `);
+}
+
+function resetForm() {
+  provinceEl.value = "";
+  resetSelect(districtEl, "Select District");
+  resetSelect(communeEl, "Select Commune");
+  resetSelect(villageEl, "Select Village");
+  checkComplete();
+}
+</script>
+
+</body>
+</html>
